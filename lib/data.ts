@@ -69,11 +69,6 @@ export const CATS = (() => {
   return order.map((k) => by.get(k)!).sort((a, b) => (a.name === '전반' ? -1 : b.name === '전반' ? 1 : 0))
 })()
 
-export const genrank = {
-  home: 'https://www.genrank.com/ko-kr',
-  category: 'https://www.genrank.com/ko-kr/c/content-books',
-  question: (slug: string) => `https://www.genrank.com/ko-kr/q/${slug}`,
-  entity: (slug: string) => `https://www.genrank.com/ko-kr/e/${encodeURIComponent(slug)}`,
-}
+export { genrank } from './links'
 export const weekLabel = (w: string) => { const [y, m, d] = w.split('-').map(Number); return `${y}년 ${m}월 ${d}일 주` }
 export const SITE = { name: '술술이라더니', url: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://sulsul-books.vercel.app' }

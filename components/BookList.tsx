@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { nightsFor, nightsText } from '@/lib/reading'
 import { useReader } from '@/lib/store'
 import { NightStrip } from './Nights'
+import { genrank } from '@/lib/links'
 
 export type Row = { slug: string; title: string; picked: number; m4: number; pages: number | null }
 const DEADLINES = [{ v: 0, label: '기한 없음' }, { v: 14, label: '도서관 대출 14일 안에' }, { v: 30, label: '한 달 안에' }]
@@ -46,6 +47,7 @@ export function BookList({ rows, of, picture }: { rows: Row[]; of: number; pictu
                   : r.pages ? <span className="row-meta">{r.pages}쪽</span> : <span className="row-meta pending">쪽수 확인 전</span>}
               </span>
             </Link>
+            <a className="row-src" href={genrank.entity(r.slug)} rel="noopener">출처 GenRank.com의 이 책 페이지</a>
           </li>
         ))}
       </ol>

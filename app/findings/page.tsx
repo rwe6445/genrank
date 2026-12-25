@@ -33,7 +33,7 @@ export default function Findings() {
           <table className="tbl tight">
             <thead><tr><th>책</th><th>쪽수</th><th>몇 밤</th><th>권한 AI</th></tr></thead>
             <tbody>{flagRows.map((r) => (
-              <tr key={r.slug}><td><Link href={`/b/${encodeURIComponent(r.slug)}`}>{r.title}</Link></td><td>{r.pages}쪽</td><td>{nightsText(r.n)}{r.n.lo > 14 ? ' (기한 넘김)' : ''}</td><td>{r.picked}곳</td></tr>
+              <tr key={r.slug}><td><Link href={`/b/${encodeURIComponent(r.slug)}`}>{r.title}</Link> <a className="gr" href={genrank.entity(r.slug)} rel="noopener" aria-label={`${r.title}의 GenRank.com 페이지`}>출처</a></td><td>{r.pages}쪽</td><td>{nightsText(r.n)}{r.n.lo > 14 ? ' (기한 넘김)' : ''}</td><td>{r.picked}곳</td></tr>
             ))}</tbody>
           </table>
         </section>

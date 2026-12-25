@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { nightsFor, nightsText, speedText } from '@/lib/reading'
 import { useReader } from '@/lib/store'
 import { NightStrip } from './Nights'
+import { genrank } from '@/lib/links'
 
 export type SulsulRow = { slug: string; title: string; pages: number; picked: number }
 const DAYS = 14 // 도서관 대출 기간
@@ -38,6 +39,7 @@ export function Sulsul({ q, rows }: { q: { slug: string; text: string; answered:
               </span>
               <span className="row-side"><strong>{nightsText(r.n)}</strong><NightStrip n={r.n} max={28} /></span>
             </Link>
+            <a className="row-src" href={genrank.entity(r.slug)} rel="noopener">출처 GenRank.com의 이 책 페이지</a>
           </li>
         ))}
       </ol>
