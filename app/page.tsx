@@ -16,7 +16,7 @@ export default function Home() {
       <Marks titles={titles} />
       <section className="ask">
         <h2>AI에게 이렇게 물었다면</h2>
-        <p className="muted">질문을 누르면 AI가 권한 책이 밤 수와 함께 나옵니다. <a href={genrank.category} rel="noopener">출처 GenRank.com</a> · 측정 주 {weekLabel(WEEK)} · <WeekCheck /></p>
+        <p className="muted">질문을 누르면 AI가 권한 책이 밤 수와 함께 나옵니다. <a href={genrank.category} rel="noopener">출처 GenRank.com</a> · 측정 주 {weekLabel(WEEK)}<WeekCheck /></p>
         {CATS.map((c) => (
           <div key={c.key} className="cat">
             <h3>{c.name}</h3>

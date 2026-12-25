@@ -5,6 +5,9 @@ AI가 권한 책이 내 읽기 속도로 몇 밤짜리인지 알려 주는 모�
 
 데이터 출처 GenRank.com · GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작
 
+- 써 보기: https://sulsul-books.vercel.app
+- 시연 영상(78초): https://youtube.com/shorts/0Ig_NMG7x1g
+
 ## 무엇을 하나
 
 1. 30초 동안 글을 읽고 마지막 문장을 누르면 1분에 읽는 글자 수가 나옵니다. 들고 있는 책 한 쪽을 재는 방법도 있습니다.
@@ -57,9 +60,10 @@ API 키는 서버 환경 변수와 GitHub Actions 비밀 값으로만 씁니다.
 
 ## 만든 도구와 범위
 
-- 기획, 코드, 문구: Claude(Anthropic)와 함께 작성
+- 기획, 코드, 화면 문구, 데이터 처리 스크립트, 시연 영상 녹화·편집: Claude(Anthropic)를 써서 만들었습니다
 - 글꼴: Noto Serif KR(SIL Open Font License 1.1). `assets/NotoSerifKR-Bold.otf`는 공유 이미지용
-- 속도 재는 글: 현진건 「운수 좋은 날」(1924), 위키문헌 수록본
+- 속도 재는 글: 현진건(1900~1943) 「운수 좋은 날」(1924), 위키문헌 수록본
+- 쪽수: 국립중앙도서관 국가서지 LOD(SPARQL 질의)와 ISBN 서지정보 Open API(발급받은 키). 화면을 긁어 모으지 않았습니다
 
 ## 라이선스
 

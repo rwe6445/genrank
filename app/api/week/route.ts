@@ -9,7 +9,8 @@ const fail = (code: 'no_key' | 'timeout' | 'quota' | 'upstream', status: number)
 export async function GET() {
   await connection() // 빌드 때 부르지 않고 요청이 올 때만 부른다
   const key = process.env.GENRANK_API_KEY
-  if (!key) return fail('no_key', 503)
+  // 키를 두지 않은 배포는 오류가 아니라 '확인하지 않음'이다. 화면은 저장해 둔 측정 주만 보여 준다.
+  if (!key) return fail('no_key', 200)
   let res: Response
   try {
     res = await fetch('https://www.genrank.com/api/v2/runs?language=ko&weeks=2', { headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(8000), cache: 'no-store' })
