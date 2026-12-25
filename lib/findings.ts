@@ -38,11 +38,16 @@ export function findings() {
     uniq.set(b.slug, s.pages); (EASY.test(q.text) ? easy : rest).set(b.slug, s.pages)
   }
   const pagesAll = [...uniq.values()]
+  // 한 질문에서 그 책을 권한 AI 수의 최댓값으로 책을 나눠 쪽수를 본다.
+  const most = new Map<string, number>()
+  for (const q of prose) for (const b of q.books) { if (b.s.length && getSeoji(b.slug)) most.set(b.slug, Math.max(most.get(b.slug) ?? 0, b.s.length)) }
+  const grp = (f: (n: number) => boolean) => { const a = [...most].filter(([, n]) => f(n)).map(([s]) => uniq.get(s)!); return { n: a.length, median: median(a) } }
+  const byPicked = { one: grp((n) => n === 1), two: grp((n) => n === 2), many: grp((n) => n >= 3) }
   const overall = { known: pagesAll.length, median: median(pagesAll), sure: pagesAll.filter((p) => in14(p, CHARS_PER_PAGE.high)).length, maybe: pagesAll.filter((p) => in14(p, CHARS_PER_PAGE.low)).length }
   const easyQs = prose.filter((q) => EASY.test(q.text)).map((q) => ({ slug: q.slug, text: q.text }))
   const easyStats = { questions: easyQs, easy: { n: easy.size, median: median([...easy.values()]) }, rest: { n: rest.size, median: median([...rest.values()]) } }
   return {
-    length: LENGTH, surfaces: SURFACES, perQ, totalPicked, totalSolo, known, overall, easyStats,
+    length: LENGTH, surfaces: SURFACES, perQ, totalPicked, totalSolo, known, overall, easyStats, byPicked,
     examples: LENGTH.examples.map((e) => ({ ...e, question: QUESTIONS.find((q) => q.slug === e.q)?.text ?? e.q, surfaceName: SURFACES[e.surface]?.short ?? '' })),
   }
 }

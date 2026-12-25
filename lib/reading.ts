@@ -57,3 +57,28 @@ export function buildIcs(opts: { title: string; pages: number; fromPage: number;
   lines.push('END:VCALENDAR')
   return lines.join('\r\n')
 }
+
+// 대출 꾸러미: 밤 수(늦은 쪽) 합이 기한을 넘지 않는 두 권 이상의 조합 가운데 권한 AI 수의 합이 가장 큰 것.
+// 합이 같으면 기한을 더 채우는 조합. 후보는 많이 권한 순으로 24권까지만 본다.
+export function pickBundle<T extends { hi: number; picked: number }>(items: T[], days: number, maxBooks = 3): T[] {
+  const c = items.filter((x) => x.picked > 0 && x.hi > 0 && x.hi <= days).sort((a, b) => b.picked - a.picked || a.hi - b.hi).slice(0, 24)
+  let best: T[] = [], bv = 0, bn = 0
+  const go = (i: number, cur: T[], v: number, n: number) => {
+    if (cur.length >= 2 && (v > bv || (v === bv && n > bn))) { best = cur; bv = v; bn = n }
+    if (cur.length === maxBooks) return
+    for (let j = i; j < c.length; j++) if (n + c[j].hi <= days) go(j + 1, [...cur, c[j]], v + c[j].picked, n + c[j].hi)
+  }
+  go(0, [], 0, 0)
+  return best
+}
+// 꾸러미의 책을 차례로 이어 붙인 달력 파일. 앞 책이 끝난 다음 날 다음 책을 시작한다.
+export function buildBundleIcs(books: { title: string; pages: number; nights: number; url: string }[], start: Date, minutes: number) {
+  const out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//sulsul//reading plan//KO', 'CALSCALE:GREGORIAN']
+  let day = 0
+  for (const b of books) {
+    const lines = buildIcs({ title: b.title, pages: b.pages, fromPage: 0, nights: b.nights, start: addDays(start, day), minutes, url: b.url }).split('\r\n')
+    out.push(...lines.slice(4, -1)); day += b.nights
+  }
+  out.push('END:VCALENDAR')
+  return out.join('\r\n')
+}

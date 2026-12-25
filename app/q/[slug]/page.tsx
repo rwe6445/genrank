@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { BookList, type Row } from '@/components/BookList'
 import { SpeedPanel } from '@/components/Speed'
-import { QUESTIONS, SURFACES, WEEK, WINDOW, displayTitle, genrank, getQuestion, getSeoji, isPictureCat, isShortStoryQ, weekLabel } from '@/lib/data'
+import { QUESTIONS, SITE, SURFACES, WEEK, WINDOW, displayTitle, genrank, getQuestion, getSeoji, isPictureCat, isShortStoryQ, weekLabel } from '@/lib/data'
 
 type P = { params: Promise<{ slug: string }> }
 export function generateStaticParams() { return QUESTIONS.map((q) => ({ slug: q.slug })) }
@@ -35,7 +35,7 @@ export default async function QuestionPage({ params }: P) {
           ? <p className="note">단편 한 편은 책 한 권보다 훨씬 짧습니다. 같은 제목으로 나온 책은 여러 편을 묶은 작품집이라, 밤 수를 내지 않습니다.</p>
           : <SpeedPanel compact />}
       {!shortStory && known.length < rows.length && <p className="note">책 {rows.length}종 가운데 {known.length}종의 쪽수를 국립중앙도서관 서지에서 확인했습니다. 제목과 지은이가 함께 맞는 책만 넣었고, 나머지는 ‘쪽수 확인 전’입니다.</p>}
-      <BookList rows={shortStory ? rows.map((r) => ({ ...r, pages: null })) : rows} of={q.answered} picture={picture || shortStory} />
+      <BookList rows={shortStory ? rows.map((r) => ({ ...r, pages: null })) : rows} of={q.answered} picture={picture || shortStory} site={SITE.url} />
     </>
   )
 }

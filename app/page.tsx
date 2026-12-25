@@ -4,7 +4,7 @@ import { Marks } from '@/components/Planner'
 import { Sulsul } from '@/components/Sulsul'
 import { WeekCheck } from '@/components/WeekCheck'
 import { findings, flagship } from '@/lib/findings'
-import { ALL_BOOKS, CATS, LENGTH, SURFACES, WEEK, displayTitle, genrank, getSeoji, weekLabel } from '@/lib/data'
+import { ALL_BOOKS, CATS, LENGTH, SITE, SURFACES, WEEK, displayTitle, genrank, getSeoji, weekLabel } from '@/lib/data'
 
 export default function Home() {
   const titles = Object.fromEntries(ALL_BOOKS.flatMap((b) => { const s = getSeoji(b.slug); return s ? [[b.slug, { title: b.title, pages: s.pages }]] : [] }))
@@ -21,7 +21,7 @@ export default function Home() {
       {/* 처음 온 사람은 아무것도 누르지 않아도 결과부터 본다 */}
       {flag && (
         <>
-          <Sulsul q={flag} rows={flag.rows} />
+          <Sulsul q={flag} rows={flag.rows} site={SITE.url} />
           <p className="muted src"><a href={genrank.question(flag.slug)} rel="noopener">출처 GenRank.com의 이 질문 페이지</a> · 측정 주 {weekLabel(WEEK)}<WeekCheck /> · 쪽수는 국립중앙도서관 국가서지</p>
         </>
       )}

@@ -4,13 +4,14 @@ import { nightsFor, nightsText, speedText } from '@/lib/reading'
 import { useReader } from '@/lib/store'
 import { NightStrip } from './Nights'
 import { genrank } from '@/lib/links'
+import { Bundle } from './Bundle'
 
 export type SulsulRow = { slug: string; title: string; pages: number; picked: number }
 const DAYS = 14 // 도서관 대출 기간
 
 // 첫 화면에서 아무것도 누르지 않아도 보이는 결과.
 // "술술 읽히는 책"으로 AI가 권한 책을 지금 속도(재지 않았으면 보통)로 셈해, 대출 기간 안에 끝나는지 가른다.
-export function Sulsul({ q, rows }: { q: { slug: string; text: string; answered: number; picked: number }; rows: SulsulRow[] }) {
+export function Sulsul({ q, rows, site }: { q: { slug: string; text: string; answered: number; picked: number }; rows: SulsulRow[]; site: string }) {
   const { speed, minutes } = useReader()
   if (rows.length === 0) return <p className="note">이 질문에서 권한 책의 쪽수를 국립중앙도서관 서지에서 확인하는 중입니다. 아래에서 다른 질문을 골라 보세요.</p>
   const withN = rows.map((r) => ({ ...r, n: nightsFor(r.pages, speed, minutes), tag: '' }))
@@ -43,6 +44,7 @@ export function Sulsul({ q, rows }: { q: { slug: string; text: string; answered:
           </li>
         ))}
       </ol>
+      <Bundle rows={rows} days={DAYS} site={site} />
       <p className="more"><Link href={`/q/${q.slug}`}>이 질문에서 권한 책 {q.picked}종 모두 보기</Link></p>
     </section>
   )

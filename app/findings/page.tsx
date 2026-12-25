@@ -17,7 +17,7 @@ export default function Findings() {
   const flag = flagship()
   const flagRows = (flag?.rows ?? []).map((r) => ({ ...r, n: nightsFor(r.pages, DEFAULT_SPEED, 20) }))
   const flagFit = flagRows.filter((r) => r.n.hi <= 14).length
-  const { overall, easyStats } = f
+  const { overall, easyStats, byPicked } = f
   return (
     <>
       <h1 className="qtitle">알아낸 것</h1>
@@ -42,6 +42,12 @@ export default function Findings() {
         <section className="finding">
           <h2>쉬운 책을 물으면 가운데값 {easyStats.easy.median}쪽, 그냥 물으면 {easyStats.rest.median}쪽</h2>
           <p>질문에 “쉽게”, “술술”, “입문”이 들어간 {easyStats.questions.length}개({easyStats.questions.map((q) => `“${q.text}”`).join(', ')})에서 권한 책 {easyStats.easy.n}종과, 나머지 질문에서 권한 책 {easyStats.rest.n}종의 쪽수 가운데값입니다. 차이는 {Math.abs(easyStats.easy.median - easyStats.rest.median)}쪽입니다. 쪽수를 확인한 책만 셌으므로, 서지에서 찾지 못한 책까지 넣으면 달라질 수 있습니다.</p>
+        </section>
+      )}
+      {byPicked.many.n >= 10 && byPicked.one.n >= 10 && (
+        <section className="finding">
+          <h2>AI 세 곳 이상이 함께 권한 책은 가운데값 {byPicked.many.median}쪽, 한 곳만 권한 책은 {byPicked.one.median}쪽</h2>
+          <p>같은 질문에서 그 책을 권한 AI 수로 책을 나눴습니다. 세 곳 이상이 함께 권한 책 {byPicked.many.n}종, 두 곳이 권한 책 {byPicked.two.n}종(가운데값 {byPicked.two.median}쪽), 한 곳만 권한 책 {byPicked.one.n}종입니다. 여럿이 함께 권한 책을 고르면 읽는 데 {byPicked.many.median - byPicked.one.median > 0 ? `${byPicked.many.median - byPicked.one.median}쪽만큼 더` : `${byPicked.one.median - byPicked.many.median}쪽만큼 덜`} 걸리는 셈입니다. 쪽수를 확인한 책만 셌습니다.</p>
         </section>
       )}
       <section className="finding">

@@ -131,3 +131,12 @@ code { font-size: 13px; background: var(--wash); padding: 1px 4px; }
 .row-src { position: absolute; left: calc(1.7em + 8px); bottom: 12px; font-size: 12.5px; color: var(--muted); }
 .rows.plain .row-src { left: 0; }
 .gr { font-size: 12px; color: var(--muted); margin-left: 4px; }
+/* 대출 꾸러미: 겹줄 안의 한 묶음. 상자를 두르지 않고 왼쪽 굵은 줄 하나로만 구분한다 */
+.bundle { margin: 18px 0 6px; padding: 2px 0 6px 14px; border-left: 3px solid var(--ink); }
+.bundle h3 { margin: 0 0 4px; font-size: 15px; }
+.bundle p { margin: 4px 0; font-size: 14.5px; color: var(--soft); }
+.bundle ol { margin: 8px 0; padding-left: 1.3em; }
+.bundle li { padding: 3px 0; font-family: var(--serif), 'Noto Serif KR', serif; font-weight: 700; }
+.bundle li .row-meta { font-family: var(--sans); font-weight: 400; }
+.bundle-sum strong { color: var(--mark); font-size: 17px; }
+.bundle .btn { margin-top: 6px; }

@@ -35,3 +35,15 @@ test('오늘 밤 읽을 쪽은 달력 파일의 첫날 분량과 같다', async 
   const ics = buildIcs({ title: '시험', pages: 267, fromPage: 120, nights: 9, start: new Date(2027, 0, 2), minutes: 20, url: 'https://example.test' })
   assert.match(ics, /121~137쪽 \(1\/9밤\)/)
 })
+
+test('대출 꾸러미는 기한 안에서 AI가 가장 많이 권한 조합을 고른다', async () => {
+  const { pickBundle, buildBundleIcs } = await import('../lib/reading.ts')
+  const items = [{ id: 'a', hi: 4, picked: 2 }, { id: 'b', hi: 10, picked: 1 }, { id: 'c', hi: 16, picked: 5 }, { id: 'd', hi: 9, picked: 3 }, { id: 'e', hi: 5, picked: 0 }]
+  // 14일: c는 혼자서도 넘는다. a+d=13밤(5곳)이 a+b=14밤(3곳)보다 낫다. e는 이번 주에 권한 곳이 없어 뺀다.
+  assert.deepEqual(pickBundle(items, 14).map((x) => x.id).sort(), ['a', 'd'])
+  assert.deepEqual(pickBundle(items, 7), []) // 두 권이 들어갈 자리가 없으면 꾸러미를 내지 않는다
+  assert.ok(pickBundle(items, 30).reduce((s, x) => s + x.hi, 0) <= 30)
+  const ics = buildBundleIcs([{ title: '가', pages: 60, nights: 3, url: 'u' }, { title: '나', pages: 100, nights: 4, url: 'u' }], new Date(2027, 0, 2), 20)
+  assert.equal(ics.split('BEGIN:VEVENT').length - 1, 7); assert.equal(ics.split('BEGIN:VCALENDAR').length - 1, 1)
+  assert.match(ics, /DTSTART;TZID=Asia\/Seoul:20270105T220000\r\n[^]*?『나』 1~25쪽 \(1\/4밤\)/)
+})
