@@ -15,7 +15,7 @@ export function WeekCheck() {
   if (s === 'slow') return <span className="wk-check"> · GenRank.com 응답이 늦습니다. 저장해 둔 측정 주로 보여 드리고 있습니다.</span>
   if (s.ok) return <span className="wk-check"> · {s.fresh ? '방금 확인: 최신 측정 주입니다.' : `새 측정 주(${s.latest})가 나왔습니다. 곧 이 화면에도 반영됩니다.`}</span>
   // 서버에 키를 두지 않은 배포에서는 저장해 둔 측정 주만 보여 준다(옆의 '측정 주' 표기가 그 값이다).
-  if (s.code === 'no_key') return null
+  if (s.code === 'no_key') return <span className="wk-check"> · 저장해 둔 측정 주입니다.</span>
   const why: Record<string, string> = { quota: 'API 호출 한도에 닿아 최신 여부를 확인하지 못했습니다.', timeout: 'GenRank.com 응답이 없어 최신 여부를 확인하지 못했습니다.', network: '연결이 끊겨 최신 여부를 확인하지 못했습니다.' }
   return <span className="wk-check warn"> · {why[s.code] ?? 'GenRank.com API 오류로 최신 여부를 확인하지 못했습니다.'} 아래 내용은 저장해 둔 측정 주 기준입니다.</span>
 }

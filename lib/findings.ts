@@ -3,6 +3,20 @@ import { CHARS_PER_PAGE, PRESETS } from './reading'
 
 const median = (a: number[]) => { const s = [...a].sort((x, y) => x - y); const m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2)) : 0 }
 
+// 쉬운 책을 찾는 질문: 질문 글에 이 말이 들어 있다.
+const EASY = /쉽게|쉬운|술술|입문/
+// 보통 속도(1분 600자), 자기 전 20분으로 14일 안에 끝나는가. cpp는 한 쪽 글자 수 가정.
+const in14 = (pages: number, cpp: number) => Math.ceil((pages * cpp) / PRESETS.mid.cpm / 20) <= 14
+
+// 첫 화면에 바로 보여 줄 질문: "술술 읽히는 책"을 물은 질문과, 거기서 권한 책 가운데 쪽수를 확인한 책(얇은 순).
+export function flagship() {
+  const q = QUESTIONS.find((x) => x.text.includes('술술') && !noNights(x)) ?? QUESTIONS.find((x) => !noNights(x))
+  if (!q) return null
+  const picked = q.books.filter((b) => b.s.length)
+  const rows = picked.flatMap((b) => { const s = getSeoji(b.slug); return s ? [{ slug: b.slug, title: displayTitle(b.name), pages: s.pages, picked: b.s.length }] : [] }).sort((a, b) => a.pages - b.pages)
+  return { slug: q.slug, text: q.text, answered: q.answered, picked: picked.length, rows }
+}
+
 export function findings() {
   const prose = QUESTIONS.filter((q) => !noNights(q))
   const perQ = prose.map((q) => {
@@ -16,8 +30,19 @@ export function findings() {
   const totalPicked = perQ.reduce((n, q) => n + q.picked, 0)
   const totalSolo = perQ.reduce((n, q) => n + q.solo, 0)
   const known = perQ.reduce((n, q) => n + q.known, 0)
+  // 이번 주 권한 책을 한 번씩만 세어(여러 질문에 나와도 한 종) 쪽수를 본다.
+  const uniq = new Map<string, number>(), easy = new Map<string, number>(), rest = new Map<string, number>()
+  for (const q of prose) for (const b of q.books) {
+    if (!b.s.length) continue
+    const s = getSeoji(b.slug); if (!s) continue
+    uniq.set(b.slug, s.pages); (EASY.test(q.text) ? easy : rest).set(b.slug, s.pages)
+  }
+  const pagesAll = [...uniq.values()]
+  const overall = { known: pagesAll.length, median: median(pagesAll), sure: pagesAll.filter((p) => in14(p, CHARS_PER_PAGE.high)).length, maybe: pagesAll.filter((p) => in14(p, CHARS_PER_PAGE.low)).length }
+  const easyQs = prose.filter((q) => EASY.test(q.text)).map((q) => ({ slug: q.slug, text: q.text }))
+  const easyStats = { questions: easyQs, easy: { n: easy.size, median: median([...easy.values()]) }, rest: { n: rest.size, median: median([...rest.values()]) } }
   return {
-    length: LENGTH, surfaces: SURFACES, perQ, totalPicked, totalSolo, known,
+    length: LENGTH, surfaces: SURFACES, perQ, totalPicked, totalSolo, known, overall, easyStats,
     examples: LENGTH.examples.map((e) => ({ ...e, question: QUESTIONS.find((q) => q.slug === e.q)?.text ?? e.q, surfaceName: SURFACES[e.surface]?.short ?? '' })),
   }
 }

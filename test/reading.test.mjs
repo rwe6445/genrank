@@ -26,3 +26,12 @@ test('달력 파일은 밤마다 겹치지 않는 쪽 범위를 준다', () => {
   assert.equal(sums.length, 4); assert.match(sums[0], /11~33쪽/); assert.match(sums[3], /80~100쪽/)
   assert.ok(ics.includes('DTSTART;TZID=Asia/Seoul:20270102T220000') && ics.includes('DTSTART;TZID=Asia/Seoul:20270105T220000'))
 })
+
+test('오늘 밤 읽을 쪽은 달력 파일의 첫날 분량과 같다', async () => {
+  const { tonightPages, buildIcs } = await import('../lib/reading.ts')
+  assert.deepEqual(tonightPages(267, 0, 16), { from: 1, to: 17 })
+  assert.deepEqual(tonightPages(267, 120, 9), { from: 121, to: 137 })
+  assert.deepEqual(tonightPages(100, 100, 1), { from: 100, to: 100 })
+  const ics = buildIcs({ title: '시험', pages: 267, fromPage: 120, nights: 9, start: new Date(2027, 0, 2), minutes: 20, url: 'https://example.test' })
+  assert.match(ics, /121~137쪽 \(1\/9밤\)/)
+})

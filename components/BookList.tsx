@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useState } from 'react'
-import { nightsFor, nightsText, hoursText } from '@/lib/reading'
+import { nightsFor, nightsText } from '@/lib/reading'
 import { useReader } from '@/lib/store'
 import { NightStrip } from './Nights'
 
@@ -11,12 +11,13 @@ const DEADLINES = [{ v: 0, label: '기한 없음' }, { v: 14, label: '도서관 
 export function BookList({ rows, of, picture }: { rows: Row[]; of: number; picture: boolean }) {
   const { speed, minutes } = useReader()
   const [deadline, setDeadline] = useState(0)
-  const [sort, setSort] = useState<'ai' | 'short'>('ai')
+  // 이 서비스의 물음은 '어느 책이 먼저 끝나나'이므로 기본 순서는 얇은 책부터다. 밤 수를 내지 않는 그림책·만화만 AI가 권한 순.
+  const [sort, setSort] = useState<'ai' | 'short'>(picture ? 'ai' : 'short')
   const [all, setAll] = useState(false)
   const withN = rows.map((r) => ({ ...r, n: r.pages && !picture ? nightsFor(r.pages, speed, minutes) : null }))
   let list = withN
   if (deadline) list = list.filter((r) => r.n && r.n.hi <= deadline)
-  if (sort === 'short') list = [...list].sort((a, b) => (a.pages ?? 1e9) - (b.pages ?? 1e9))
+  if (sort === 'short') list = [...list].sort((a, b) => (a.pages ?? 1e9) - (b.pages ?? 1e9) || b.picked - a.picked)
   const known = withN.filter((r) => r.n)
   const fit = deadline ? known.filter((r) => r.n!.hi <= deadline).length : 0
   const shown = all ? list : list.slice(0, 20)
@@ -25,7 +26,7 @@ export function BookList({ rows, of, picture }: { rows: Row[]; of: number; pictu
       {!picture && (
         <div className="controls">
           <label>기한 <select value={deadline} onChange={(e) => setDeadline(Number(e.target.value))}>{DEADLINES.map((d) => <option key={d.v} value={d.v}>{d.label}</option>)}</select></label>
-          <label>순서 <select value={sort} onChange={(e) => setSort(e.target.value as 'ai' | 'short')}><option value="ai">AI가 많이 권한 순</option><option value="short">얇은 책부터</option></select></label>
+          <label>순서 <select value={sort} onChange={(e) => setSort(e.target.value as 'ai' | 'short')}><option value="short">빨리 끝나는 책부터</option><option value="ai">AI가 많이 권한 순</option></select></label>
         </div>
       )}
       {deadline > 0 && (
@@ -38,10 +39,10 @@ export function BookList({ rows, of, picture }: { rows: Row[]; of: number; pictu
             <Link href={`/b/${encodeURIComponent(r.slug)}`} className="row">
               <span className="row-main">
                 <span className="row-title">{r.title}</span>
-                <span className="row-meta">{r.picked > 0 ? `이번 주 AI ${of}곳 중 ${r.picked}곳` : '이번 주에는 안 나옴'} · 최근 4주 {r.m4}회</span>
+                <span className="row-meta">{r.picked > 0 ? `AI ${of}곳 중 ${r.picked}곳이 권함` : '이번 주에는 안 나옴'} · 4주 {r.m4}회</span>
               </span>
               <span className="row-side">
-                {r.n ? (<><strong>{nightsText(r.n)}</strong><span className="row-meta">{r.pages}쪽 · {hoursText(r.n.minutesLo)}{r.n.exact ? '' : `~${hoursText(r.n.minutesHi)}`}</span><NightStrip n={r.n} max={28} /></>)
+                {r.n ? (<><strong>{nightsText(r.n)}</strong><span className="row-meta">{r.pages}쪽</span><NightStrip n={r.n} max={28} /></>)
                   : r.pages ? <span className="row-meta">{r.pages}쪽</span> : <span className="row-meta pending">쪽수 확인 전</span>}
               </span>
             </Link>

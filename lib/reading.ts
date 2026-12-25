@@ -24,6 +24,11 @@ export function nightsFor(pages: number, speed: Speed, minutesPerNight: number, 
   const n = (m: number) => Math.max(left > 0 ? 1 : 0, Math.ceil(m / minutesPerNight))
   return { lo: n(minutesLo), hi: n(minutesHi), minutesLo, minutesHi, exact: speed.kind === 'page' }
 }
+// 오늘 밤 읽을 쪽 범위. 남은 쪽을 밤 수로 나눠 올린 만큼(달력 파일의 하루 분량과 같다).
+export function tonightPages(pages: number, fromPage: number, nights: number) {
+  const per = Math.ceil(Math.max(0, pages - fromPage) / Math.max(1, nights))
+  return { from: Math.min(pages, fromPage + 1), to: Math.min(pages, fromPage + per) }
+}
 export const nightsText = (n: Nights) => (n.lo === n.hi ? `${n.hi}밤` : `${n.lo}~${n.hi}밤`)
 export const hoursText = (m: number) => (m < 60 ? `${Math.round(m)}분` : `${(m / 60).toFixed(m < 600 ? 1 : 0)}시간`)
 export function speedText(s: Speed) {
