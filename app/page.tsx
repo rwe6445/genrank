@@ -32,7 +32,7 @@ export default function Home() {
         ))}
       </section>
       <section className="teaser">
-        <p>이번 주 AI 답변 {LENGTH.answers}편 가운데 쪽수를 숫자로 말한 답은 <strong>{LENGTH.withPages}편</strong>입니다. <Link href="/findings">알아낸 것 보기</Link></p>
+        <p>이번 주 AI가 책을 권한 답 {LENGTH.answers}편 가운데 그 책이 몇 쪽인지 말한 답은 <strong>{LENGTH.withBookPages}편</strong>입니다. <Link href="/findings">알아낸 것 보기</Link></p>
       </section>
     </>
   )

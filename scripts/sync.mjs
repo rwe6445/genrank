@@ -34,15 +34,31 @@ const SURFACE_SHORT = {
 }
 const shortName = (id, name) => Object.entries(SURFACE_SHORT).find(([p]) => id.startsWith(p))?.[1] ?? name
 
-// 답변이 분량을 말했는지: 숫자+쪽/페이지, 또는 분량·두께를 가리키는 낱말
-const PAGES_RE = /\d{2,4}\s*(쪽|페이지|p\b)/
-const LENGTH_RE = /(분량|두께|두껍|얇은|얇고|짧은 분량|금방 읽|하루 만에|단숨에|벽돌책)/
+// 답변이 책의 분량을 말했는지 줄 단위로 센다.
+//  - 책 쪽수: 숫자+쪽(페이지)이 책 제목(《》『』「」 또는 그 답의 책 이름)과 같은 줄에 있다. "하루 10쪽", "첫 10쪽" 같은 읽기 조언과 주소 조각은 뺀다.
+//  - 그 밖의 쪽수: 책을 특정하지 않은 숫자+쪽
+//  - 분량 낱말: 숫자 없이 분량·두께를 가리키는 말만 있다
+const PAGE_NUM = /(?<![\w\-/.=~])(?:\d{1,4}\s*[~–-]\s*)?(\d{2,4})\s*(쪽|페이지)(?!\s*(에서|로 이동|를 참고|에 나와))/
+const ADVICE = /(하루|매일|첫|처음|앞|한 번에)\s*[\d~\-]*\s*\d{1,4}\s*(쪽|페이지)/
+const LENGTH_RE = /(분량|두께|두껍|얇은|얇고|금방 읽|하루 만에|단숨에|벽돌책)/
+function lengthOf(text, names) {
+  let book = null, other = false
+  for (const line of text.split('\n')) {
+    const m = line.match(PAGE_NUM); if (!m || /https?:|_[A-Za-z0-9]{6,}/.test(line)) continue
+    if (ADVICE.test(line)) { other = true; continue }
+    if (/[《『「]/.test(line) || names.some((n) => n.length >= 2 && line.includes(n))) book ??= line.replace(/[*#|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 110)
+    else other = true
+  }
+  return { book, other, word: LENGTH_RE.test(text) }
+}
 
 const runs = await api('/runs', { weeks: 4 })
 const latest = runs.runs.find((r) => r.status === 'completed')
 if (!latest) { console.error('완료된 측정 주가 없습니다.'); process.exit(3) }
 let prev = null
-try { prev = JSON.parse(await readFile(OUT, 'utf8')) } catch {}
+try { prev = JSON.parse(await readFile(OUT, 'utf8')) } catch (e) {
+  if (e?.code !== 'ENOENT') console.warn(`이전 저장본을 읽지 못해 새로 받습니다: ${e.message}`)
+}
 if (prev?.week === latest.week_start && !process.argv.includes('--force')) {
   console.log(`이미 최신입니다: ${prev.week}`); process.exit(0)
 }
@@ -61,7 +77,7 @@ for (let i = 0; i < active.length; i += 50) {
 
 const surfaces = models.models.map((m) => ({ id: m.model_id, name: m.name, short: shortName(m.model_id, m.name) }))
 const sIdx = Object.fromEntries(surfaces.map((s, i) => [s.id, i]))
-const length = { answers: 0, withPages: 0, withLengthWord: 0, examples: [] }
+const length = { answers: 0, withBookPages: 0, withOtherPages: 0, withLengthWord: 0, examples: [] }
 const context = {}
 const bare = (n) => n.replace(/^[『「《]|[』」》]$/g, '').replace(/\s*[（(][^()（）]*[)）]\s*$/, '').trim()
 const questions = results.filter((r) => r.week_start === latest.week_start).map((r) => {
@@ -75,9 +91,10 @@ const questions = results.filter((r) => r.week_start === latest.week_start).map(
     answered++
     const text = resp.response_text ?? ''
     length.answers++
-    const pm = text.match(PAGES_RE), lm = text.match(LENGTH_RE)
-    if (pm) { length.withPages++; if (length.examples.length < 12) { const at = Math.max(0, pm.index - 40); length.examples.push({ q: r.question.slug, surface: si, text: text.slice(at, pm.index + 30).replace(/\s+/g, ' ').replace(/[*#]/g, '') }) } }
-    else if (lm) length.withLengthWord++
+    const L = lengthOf(text, (resp.entities ?? []).map((e) => bare(e.name)))
+    if (L.book) { length.withBookPages++; if (length.examples.length < 10) length.examples.push({ q: r.question.slug, surface: si, text: L.book }) }
+    else if (L.other) length.withOtherPages++
+    else if (L.word) length.withLengthWord++
     const seen = new Set()
     for (const e of resp.entities ?? []) {
       if (e.role && e.role !== 'answer') continue
@@ -108,4 +125,4 @@ const out = {
 }
 await writeFile(OUT, JSON.stringify(out))
 await writeFile(CTX, JSON.stringify(context))
-console.log(`측정 주 ${out.week}: 질문 ${questions.length}개, 책 ${new Set(questions.flatMap((q) => q.books.map((b) => b.id))).size}종, 답변 ${length.answers}편(쪽수 언급 ${length.withPages}편)`)
+console.log(`측정 주 ${out.week}: 질문 ${questions.length}개, 책 ${new Set(questions.flatMap((q) => q.books.map((b) => b.id))).size}종, 답변 ${length.answers}편(책 쪽수를 말한 답 ${length.withBookPages}편, 그 밖의 쪽수 ${length.withOtherPages}편, 분량 낱말만 ${length.withLengthWord}편)`)

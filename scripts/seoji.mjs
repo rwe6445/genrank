@@ -13,8 +13,12 @@ import { readFile, writeFile } from 'node:fs/promises'
 const KEY = process.env.NL_API_KEY
 const OUT = new URL('../data/seoji.json', import.meta.url)
 const snap = JSON.parse(await readFile(new URL('../data/genrank.json', import.meta.url), 'utf8'))
-const ctx = JSON.parse(await readFile(new URL('../data/context.tmp.json', import.meta.url), 'utf8').catch(() => '{}'))
-const file = JSON.parse(await readFile(OUT, 'utf8').catch(() => '{"books":{}}'))
+// 파일이 아직 없을 때만 빈 값으로 시작한다. 그 밖의 읽기 오류는 그대로 멈춘다.
+async function readJson(url, empty) {
+  try { return JSON.parse(await readFile(url, 'utf8')) } catch (e) { if (e?.code === 'ENOENT') return empty; throw e }
+}
+const ctx = await readJson(new URL('../data/context.tmp.json', import.meta.url), {})
+const file = await readJson(OUT, { books: {} })
 file.source = '국립중앙도서관 국가서지 LOD, ISBN 서지정보 Open API'; file.books ??= {}; file.missed ??= {}
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d }
 const LIMIT = Number(arg('--limit', 300)); const RETRY = process.argv.includes('--retry'); const ONLY = arg('--only', null)

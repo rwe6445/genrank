@@ -7,12 +7,26 @@ export type Question = { slug: string; text: string; cat: string; catName: strin
 export type Seoji = { pages: number; editions: number; min: number; max: number; firstEdition?: boolean; isbn?: string; author?: string; publisher?: string; year?: string; src: 'lod' | 'seoji'; url?: string }
 export type BookRef = { slug: string; name: string; title: string; qs: { slug: string; text: string; s: number[]; m4: number; r: number | null }[]; best: number; m4: number }
 
-const snap = snapshot as unknown as {
+type Snapshot = {
   week: string; generatedAt: string; methodology: string | null; window: { from: string | null; to: string | null }
   surfaces: Surface[]; questions: Question[]
-  length: { answers: number; withPages: number; withLengthWord: number; examples: { q: string; surface: number; text: string }[] }
+  length: { answers: number; withBookPages: number; withOtherPages: number; withLengthWord: number; examples: { q: string; surface: number; text: string }[] }
 }
-const seoji = (seojiFile as unknown as { checkedAt: string | null; books: Record<string, Seoji> })
+type SeojiFile = { checkedAt: string | null; books: Record<string, Seoji> }
+// 저장본이 기대한 모양인지 빌드 때 확인한다. 모양이 다르면 화면을 만들지 않고 멈춘다.
+function assertSnapshot(x: unknown): asserts x is Snapshot {
+  const s = x as Partial<Snapshot> | null
+  if (!s || typeof s.week !== 'string' || !Array.isArray(s.surfaces) || !Array.isArray(s.questions) || !s.questions.length || typeof s.length?.answers !== 'number')
+    throw new Error('data/genrank.json 저장본의 모양이 다릅니다. npm run sync로 다시 받아 주세요.')
+}
+function assertSeoji(x: unknown): asserts x is SeojiFile {
+  const s = x as Partial<SeojiFile> | null
+  if (!s || typeof s.books !== 'object' || s.books === null) throw new Error('data/seoji.json의 모양이 다릅니다.')
+}
+const snap: unknown = snapshot
+assertSnapshot(snap)
+const seoji: unknown = seojiFile
+assertSeoji(seoji)
 
 export const WEEK = snap.week
 export const WINDOW = snap.window
