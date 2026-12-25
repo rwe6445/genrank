@@ -32,7 +32,7 @@ export default async function QuestionPage({ params }: P) {
       {picture
         ? <p className="note">그림책·만화는 글자 수로 읽는 시간을 셈하기 어려워 밤 수를 내지 않고 쪽수만 보여 드립니다.</p>
         : shortStory
-          ? <p className="note">단편은 한 편이 열 쪽 안팎입니다. 같은 제목으로 나온 책은 여러 편을 묶은 작품집이라, 밤 수를 내지 않습니다.</p>
+          ? <p className="note">단편 한 편은 책 한 권보다 훨씬 짧습니다. 같은 제목으로 나온 책은 여러 편을 묶은 작품집이라, 밤 수를 내지 않습니다.</p>
           : <SpeedPanel compact />}
       {!shortStory && known.length < rows.length && <p className="note">책 {rows.length}종 가운데 {known.length}종의 쪽수를 국립중앙도서관 서지에서 확인했습니다. 제목과 지은이가 함께 맞는 책만 넣었고, 나머지는 ‘쪽수 확인 전’입니다.</p>}
       <BookList rows={shortStory ? rows.map((r) => ({ ...r, pages: null })) : rows} of={q.answered} picture={picture || shortStory} />

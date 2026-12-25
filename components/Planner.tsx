@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { addDays, buildIcs, hoursText, nightsFor, nightsText } from '@/lib/reading'
 import { useReader } from '@/lib/store'
 import { NightStrip } from './Nights'
@@ -10,7 +10,10 @@ export function Planner({ slug, title, pages, url }: { slug: string; title: stri
   const [draft, setDraft] = useState('')
   const [msg, setMsg] = useState('')
   const n = nightsFor(pages, speed, minutes, mark)
-  const end = addDays(new Date(), Math.max(0, n.hi - 1))
+  // 오늘 날짜는 화면이 열린 뒤에만 읽는다(미리 만들어 둔 HTML에는 날짜를 넣지 않는다)
+  const [today, setToday] = useState<Date | null>(null)
+  useEffect(() => { setToday(new Date()) }, [])
+  const end = today ? addDays(today, Math.max(0, n.hi - 1)) : null
   const save = () => {
     const p = Number(draft)
     if (!Number.isInteger(p) || p < 0 || p > pages) { setMsg(`0부터 ${pages} 사이의 쪽 번호를 넣어 주세요.`); return }
@@ -31,7 +34,7 @@ export function Planner({ slug, title, pages, url }: { slug: string; title: stri
     <section className="planner" aria-label="몇 밤">
       <p className="big"><strong>{nightsText(n)}</strong><span> 자기 전 {minutes}분씩{mark ? `, ${mark}쪽부터` : ''}</span></p>
       <NightStrip n={n} max={84} />
-      <p className="muted">읽는 시간은 모두 {hoursText(n.minutesLo)}{n.exact ? '' : `~${hoursText(n.minutesHi)}`}. 오늘 시작하면 늦어도 {end.getMonth() + 1}월 {end.getDate()}일에 끝납니다.{n.exact ? '' : ' 한 쪽 글자 수를 몰라 범위로 냈습니다. 책 한 쪽을 직접 재면 범위가 사라집니다.'}</p>
+      <p className="muted">읽는 시간은 모두 {hoursText(n.minutesLo)}{n.exact ? '' : `~${hoursText(n.minutesHi)}`}. {end ? ` 오늘 시작하면 늦어도 ${end.getMonth() + 1}월 ${end.getDate()}일에 끝납니다.` : ''}{n.exact ? '' : ' 한 쪽 글자 수를 몰라 범위로 냈습니다. 책 한 쪽을 직접 재면 범위가 사라집니다.'}</p>
       <div className="speed-actions">
         <button className="btn primary" onClick={download}>밤마다 읽을 쪽을 달력에 넣기</button>
       </div>

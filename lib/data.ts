@@ -62,4 +62,4 @@ export const genrank = {
   entity: (slug: string) => `https://www.genrank.com/ko-kr/e/${encodeURIComponent(slug)}`,
 }
 export const weekLabel = (w: string) => { const [y, m, d] = w.split('-').map(Number); return `${y}년 ${m}월 ${d}일 주` }
-export const SITE = { name: '술술이라더니', url: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://sulsul.vercel.app' }
+export const SITE = { name: '술술이라더니', url: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://sulsul-books.vercel.app' }
