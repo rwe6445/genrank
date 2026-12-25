@@ -1,0 +1,27 @@
+name: 새 측정 주 받아 오기
+on:
+  schedule:
+    - cron: '30 18 * * 6'   # 일요일 03:30 KST: GenRank.com 주간 측정이 끝난 뒤
+    - cron: '0 0 * * 1'     # 월요일 09:00 KST: 놓쳤을 때 한 번 더
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: GenRank.com API에서 새 주 받기 (이미 최신이면 그대로 끝남)
+        run: node scripts/sync.mjs
+        env: { GENRANK_API_KEY: '${{ secrets.GENRANK_API_KEY }}' }
+      - name: 새로 나온 책의 쪽수 확인
+        run: node scripts/seoji.mjs
+        env: { NL_API_KEY: '${{ secrets.NL_API_KEY }}' }
+      - name: 바뀐 데이터 올리기
+        run: |
+          git config user.name "sulsul-sync"
+          git config user.email "sulsul-sync@users.noreply.github.com"
+          git add data/
+          git diff --cached --quiet || (git commit -m "data: 측정 주 $(node -p "require('./data/genrank.json').week")" && git push)
