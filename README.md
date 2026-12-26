@@ -6,7 +6,7 @@ AI가 권한 책이 내 읽기 속도로 몇 밤짜리인지 알려 주는 모�
 데이터 출처 GenRank.com · GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작
 
 - 써 보기: https://sulsul-books.vercel.app
-- 시연 영상(92초): https://www.youtube.com/watch?v=q4HPzjlTW1E
+- 시연 영상(103초): https://www.youtube.com/watch?v=MiQehSfOtfA
 
 ## 무엇을 하나
 
