@@ -22,7 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <header className="top">
           <Link href="/" className="brand">술술이라더니</Link>
-          <nav><Link href="/findings">알아낸 것</Link><Link href="/about">셈하는 법</Link></nav>
+          <nav><Link href="/2027">열두 달</Link><Link href="/findings">알아낸 것</Link><Link href="/about">셈하는 법</Link></nav>
         </header>
         <main>{children}</main>
         <footer className="foot">

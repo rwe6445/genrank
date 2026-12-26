@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react'
 import { DEFAULT_SPEED, type Speed } from './reading'
 
 // 기기에만 저장한다(localStorage). 서버로 보내지 않는다.
-type State = { speed: Speed; minutes: number; marks: Record<string, { page: number; at: string }> }
+type State = { speed: Speed; minutes: number; marks: Record<string, { page: number; at: string }>; plan?: string[] | null }
 const KEY = 'sulsul.v1'
 const DEFAULT: State = { speed: DEFAULT_SPEED, minutes: 20, marks: {} }
 let cache: State = DEFAULT
@@ -28,6 +28,7 @@ export function useReader() {
     ...s,
     setSpeed: (speed: Speed) => set({ speed }),
     setMinutes: (minutes: number) => set({ minutes }),
+    setPlan: (plan: string[] | null) => set({ plan }),
     setMark: (slug: string, page: number | null) => {
       const marks = { ...cache.marks }
       if (page == null) delete marks[slug]; else marks[slug] = { page, at: new Date().toISOString() }

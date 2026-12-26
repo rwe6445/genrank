@@ -25,6 +25,10 @@ export default function Home() {
           <p className="muted src"><a href={genrank.question(flag.slug)} rel="noopener">출처 GenRank.com의 이 질문 페이지</a> · 측정 주 {weekLabel(WEEK)}<WeekCheck /> · 쪽수는 국립중앙도서관 국가서지</p>
         </>
       )}
+      <section className="yearlink">
+        <h2>새해 열두 달 책장</h2>
+        <p>AI가 많이 권한 책 가운데 내 속도로 한 달 안에 끝나는 책을, 분야를 돌아가며 달마다 한 권씩 놓아 드립니다. <Link href="/2027">2027년 열두 달 책장 짜기</Link></p>
+      </section>
       <SpeedPanel />
       <section className="ask">
         <h2>AI에게 이렇게 물었다면</h2>

@@ -100,11 +100,14 @@ function choose(w, recs, picture) {
 }
 
 const PICTURE = new Set(['content-books-children', 'content-books-comics'])
+// 여러 권으로 나오는 작품인데 서지에 한 권짜리 레코드만 잡혀 쪽수가 틀리게 들어간 것을 손으로 확인한 목록. 쪽수를 넣지 않는다.
+const KNOWN_MULTI = /^(토지|잃어버린 시간을 찾아서|전쟁과 평화|모방범)$|^해리 포터/
 const want = new Map()
 for (const q of snap.questions) for (const b of q.books) {
   const w = want.get(b.slug) ?? { slug: b.slug, name: b.name, score: 0, picture: true }
   w.score = Math.max(w.score, b.s.length * 100 + b.m4); if (!PICTURE.has(q.cat)) w.picture = false; want.set(b.slug, w)
 }
+for (const w of want.values()) if (KNOWN_MULTI.test(bare(w.name))) { delete file.books[w.slug]; file.missed[w.slug] = 'multi_volume' }
 let todo = [...want.values()].filter((w) => !file.books[w.slug] && (RETRY || !file.missed[w.slug])).sort((a, b) => b.score - a.score).slice(0, LIMIT)
 if (ONLY) todo = [...want.values()].filter((w) => w.slug === ONLY)
 

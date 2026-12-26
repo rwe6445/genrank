@@ -47,3 +47,16 @@ test('대출 꾸러미는 기한 안에서 AI가 가장 많이 권한 조합을 
   assert.equal(ics.split('BEGIN:VEVENT').length - 1, 7); assert.equal(ics.split('BEGIN:VCALENDAR').length - 1, 1)
   assert.match(ics, /DTSTART;TZID=Asia\/Seoul:20270105T220000\r\n[^]*?『나』 1~25쪽 \(1\/4밤\)/)
 })
+
+test('열두 달 책장은 한 달 안에 끝나는 책을 분야를 돌아가며 고르고 1월을 가장 짧은 책으로 연다', async () => {
+  const { planYear, buildYearIcs } = await import('../lib/reading.ts')
+  const items = [{ slug: 'a', hi: 20, cat: 'x' }, { slug: 'b', hi: 40, cat: 'x' }, { slug: 'c', hi: 5, cat: 'y' }, { slug: 'd', hi: 12, cat: 'x' }, { slug: 'e', hi: 9, cat: 'y' }, { slug: 'f', hi: 28, cat: 'z' }]
+  const p = planYear(items, 28, 4)
+  assert.equal(p.length, 4); assert.ok(!p.some((x) => x.slug === 'b'))            // 한 달을 넘기는 책은 뺀다
+  assert.deepEqual(new Set(p.map((x) => x.cat)), new Set(['x', 'y', 'z']))        // 분야를 돌아가며
+  assert.equal(p[0].slug, 'c'); assert.equal(p[1].slug, 'f')                      // 가장 짧은 책, 그다음 가장 긴 책
+  assert.equal(planYear(items, 4, 12).length, 0)
+  const ics = buildYearIcs([{ title: '가', pages: 40, nights: 2, url: 'u' }, { title: '나', pages: 90, nights: 3, url: 'u' }], 2027, 20)
+  assert.match(ics, /DTSTART;TZID=Asia\/Seoul:20270101T220000/); assert.match(ics, /DTSTART;TZID=Asia\/Seoul:20270201T220000/)
+  assert.equal(ics.split('BEGIN:VEVENT').length - 1, 5)
+})

@@ -17,6 +17,21 @@ export function flagship() {
   return { slug: q.slug, text: q.text, answered: q.answered, picked: picked.length, rows }
 }
 
+// 열두 달 책장의 후보: 이번 주 AI가 권한 책 가운데 쪽수를 확인한 책. 많이 권한 순. 분야는 가장 많이 권한 질문의 분야.
+export function yearCandidates(limit = 160) {
+  const m = new Map<string, { slug: string; title: string; pages: number; picked: number; m4: number; cat: string; catName: string }>()
+  for (const q of QUESTIONS) {
+    if (noNights(q)) continue
+    for (const b of q.books) {
+      if (!b.s.length) continue
+      const s = getSeoji(b.slug); if (!s) continue
+      const cur = m.get(b.slug)
+      if (!cur || b.s.length > cur.picked) m.set(b.slug, { slug: b.slug, title: displayTitle(b.name), pages: s.pages, picked: b.s.length, m4: Math.max(b.m4, cur?.m4 ?? 0), cat: q.cat, catName: q.catName })
+    }
+  }
+  return [...m.values()].sort((a, b) => b.picked - a.picked || b.m4 - a.m4 || a.pages - b.pages).slice(0, limit)
+}
+
 export function findings() {
   const prose = QUESTIONS.filter((q) => !noNights(q))
   const perQ = prose.map((q) => {

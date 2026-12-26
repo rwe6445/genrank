@@ -1922,17 +1922,6 @@
    "src": "lod",
    "url": "http://lod.nl.go.kr/resource/KMO202000973"
   },
-  "모방범": {
-   "pages": 1512,
-   "editions": 1,
-   "min": 1512,
-   "max": 1512,
-   "isbn": "9788954649599",
-   "publisher": "(주)문학동네",
-   "year": "2017",
-   "author": "미야베 미유키",
-   "src": "seoji"
-  },
   "모순": {
    "pages": 307,
    "editions": 3,
@@ -4541,18 +4530,6 @@
    "src": "lod",
    "url": "http://lod.nl.go.kr/resource/KMO201953394"
   },
-  "잃어버린-시간을-찾아서": {
-   "pages": 536,
-   "editions": 1,
-   "min": 536,
-   "max": 536,
-   "firstEdition": true,
-   "isbn": "9788937485688",
-   "publisher": "민음사",
-   "year": "2019",
-   "author": "마르셀 프루스트",
-   "src": "seoji"
-  },
   "잃어버린-이름들의-낙원-허주은-소설": {
    "pages": 492,
    "editions": 1,
@@ -4691,18 +4668,6 @@
    "publisher": "국일증권경제연구소",
    "year": "2021",
    "author": "피터린치,존 로스차일드",
-   "src": "seoji"
-  },
-  "전쟁과-평화": {
-   "pages": 599,
-   "editions": 1,
-   "min": 599,
-   "max": 599,
-   "firstEdition": true,
-   "isbn": "9788954648943",
-   "publisher": "문학동네",
-   "year": "2017",
-   "author": "레프 톨스토이",
    "src": "seoji"
   },
   "절대-성공하지-못할-거야-content": {
@@ -5318,17 +5283,6 @@
    "src": "lod",
    "url": "http://lod.nl.go.kr/resource/KJU201100858"
   },
-  "토지": {
-   "pages": 123,
-   "editions": 1,
-   "min": 123,
-   "max": 123,
-   "publisher": "커뮤니케이션북스",
-   "year": "2005",
-   "author": "박경리",
-   "src": "lod",
-   "url": "http://lod.nl.go.kr/resource/KMO200630638"
-  },
   "트렌드-코리아-2026": {
    "pages": 423,
    "editions": 1,
@@ -5635,18 +5589,6 @@
    "author": "한석준",
    "src": "lod",
    "url": "http://lod.nl.go.kr/resource/KMO202358339"
-  },
-  "해리-포터와-마법사의-돌-소설": {
-   "pages": 246,
-   "editions": 1,
-   "min": 246,
-   "max": 246,
-   "firstEdition": true,
-   "isbn": "9788983927804",
-   "publisher": "문학수첩",
-   "year": "2019",
-   "author": "J.K. 롤링",
-   "src": "seoji"
   },
   "해봐야-알-수-있는-내가-있다": {
    "pages": 216,
@@ -6721,6 +6663,7 @@
   "모리스-레스모어의-환상적인-비행-책": "not_found",
   "모모": "author_unconfirmed",
   "모모세-여기를-봐": "author_unconfirmed",
+  "모방범": "multi_volume",
   "모비-딕": "author_unconfirmed",
   "모옌": "not_found",
   "모자-쓴-고양이-그림책": "not_found",
@@ -7462,6 +7405,7 @@
   "일일-반출록": "not_found",
   "일하면서-바로-써먹는-아웃풋-성과-도감": "author_unconfirmed",
   "읽으면-논술이-되는-최신-과학-뉴스-40": "not_found",
+  "잃어버린-시간을-찾아서": "multi_volume",
   "잃어버린-얼굴": "author_unconfirmed",
   "있는-그대로의-나": "not_found",
   "자기만의-방": "author_unconfirmed",
@@ -7502,6 +7446,7 @@
   "전자기-유도": "not_found",
   "전장리더십": "author_unconfirmed",
   "전쟁과-전쟁": "not_found",
+  "전쟁과-평화": "multi_volume",
   "전지적-독자-시점-웹소설": "no_pages",
   "전차-차장의-일기-몇-절": "author_unconfirmed",
   "절대회귀-웹소설": "not_found",
@@ -7730,6 +7675,7 @@
   "토리노의-말": "not_found",
   "토머스-에디슨": "author_unconfirmed",
   "토머스-해리스": "not_found",
+  "토지": "multi_volume",
   "톰-소여의-모험": "author_unconfirmed",
   "톰토미-한국을-빛낸-100명의-위인들-사운드북": "not_found",
   "톰토미-한국을-빛낸-100명의-위인들-사운드북-위인카드-세트": "not_found",
@@ -7846,7 +7792,8 @@
   "해럴드와-보라색-크레용": "no_pages",
   "해를-삼킨-아이": "not_found",
   "해를-품은-달-content": "no_pages",
-  "해리-포터-시리즈": "not_found",
+  "해리-포터-시리즈": "multi_volume",
+  "해리-포터와-마법사의-돌-소설": "multi_volume",
   "해밀턴-musical": "author_unconfirmed",
   "해변의-카프카-무라카미-하루키-소설": "no_pages",
   "해질-무렵": "author_unconfirmed",

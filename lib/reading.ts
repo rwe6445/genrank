@@ -82,3 +82,25 @@ export function buildBundleIcs(books: { title: string; pages: number; nights: nu
   out.push('END:VCALENDAR')
   return out.join('\r\n')
 }
+
+// 열두 달 책장: 한 달 안에 끝나는 책 가운데, 들어온 순서(많이 권한 순)를 지키며 분야를 돌아가면서 한 권씩 고른다.
+// 고른 책은 짧은 책과 긴 책이 번갈아 오게 놓는다. 1월은 가장 빨리 끝나는 책이다.
+export function planYear<T extends { slug: string; hi: number; cat: string }>(items: T[], maxNights = 28, count = 12): T[] {
+  const byCat = new Map<string, T[]>()
+  for (const x of items) if (x.hi > 0 && x.hi <= maxNights) { if (!byCat.has(x.cat)) byCat.set(x.cat, []); byCat.get(x.cat)!.push(x) }
+  const cats = [...byCat.keys()], out: T[] = []
+  for (let i = 0; out.length < count && cats.some((c) => byCat.get(c)!.length); i++) { const x = byCat.get(cats[i % cats.length])!.shift(); if (x) out.push(x) }
+  const s = [...out].sort((a, b) => a.hi - b.hi), arranged: T[] = []
+  for (let l = 0, r = s.length - 1; l <= r; ) { arranged.push(s[l++]); if (l <= r) arranged.push(s[r--]) }
+  return arranged
+}
+// 열두 달 책장의 달력 파일. i번째 책은 그 해 (i+1)월 1일에 시작한다.
+export function buildYearIcs(books: { title: string; pages: number; nights: number; url: string }[], year: number, minutes: number) {
+  const out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//sulsul//reading plan//KO', 'CALSCALE:GREGORIAN']
+  books.forEach((b, i) => {
+    const lines = buildIcs({ title: b.title, pages: b.pages, fromPage: 0, nights: b.nights, start: new Date(year, i, 1), minutes, url: b.url }).split('\r\n')
+    out.push(...lines.slice(4, -1))
+  })
+  out.push('END:VCALENDAR')
+  return out.join('\r\n')
+}
