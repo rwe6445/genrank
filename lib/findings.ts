@@ -58,7 +58,9 @@ export function findings() {
   for (const q of prose) for (const b of q.books) { if (b.s.length && getSeoji(b.slug)) most.set(b.slug, Math.max(most.get(b.slug) ?? 0, b.s.length)) }
   const grp = (f: (n: number) => boolean) => { const a = [...most].filter(([, n]) => f(n)).map(([s]) => uniq.get(s)!); return { n: a.length, median: median(a) } }
   const byPicked = { one: grp((n) => n === 1), two: grp((n) => n === 2), many: grp((n) => n >= 3) }
-  const overall = { known: pagesAll.length, median: median(pagesAll), sure: pagesAll.filter((p) => in14(p, CHARS_PER_PAGE.high)).length, maybe: pagesAll.filter((p) => in14(p, CHARS_PER_PAGE.low)).length }
+  // 쪽수를 확인한 책을 한 권씩 차례로 다 읽을 때 걸리는 밤 수(보통 속도, 자기 전 20분). 한 쪽 450자면 lo, 700자면 hi.
+  const allNights = (cpp: number) => pagesAll.reduce((sum, p) => sum + Math.ceil((p * cpp) / PRESETS.mid.cpm / 20), 0)
+  const overall = { known: pagesAll.length, median: median(pagesAll), sure: pagesAll.filter((p) => in14(p, CHARS_PER_PAGE.high)).length, maybe: pagesAll.filter((p) => in14(p, CHARS_PER_PAGE.low)).length, allLo: allNights(CHARS_PER_PAGE.low), allHi: allNights(CHARS_PER_PAGE.high) }
   const easyQs = prose.filter((q) => EASY.test(q.text)).map((q) => ({ slug: q.slug, text: q.text }))
   const easyStats = { questions: easyQs, easy: { n: easy.size, median: median([...easy.values()]) }, rest: { n: rest.size, median: median([...rest.values()]) } }
   return {

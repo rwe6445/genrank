@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { SpeedPanel } from '@/components/Speed'
 import { Marks } from '@/components/Planner'
@@ -5,6 +6,9 @@ import { Sulsul } from '@/components/Sulsul'
 import { WeekCheck } from '@/components/WeekCheck'
 import { findings, flagship } from '@/lib/findings'
 import { ALL_BOOKS, CATS, LENGTH, SITE, SURFACES, WEEK, displayTitle, genrank, getSeoji, weekLabel } from '@/lib/data'
+
+// 첫 화면의 제목과 설명은 layout의 기본값을 쓰고, 대표 주소만 여기서 정한다.
+export const metadata: Metadata = { alternates: { canonical: '/' } }
 
 export default function Home() {
   const titles = Object.fromEntries(ALL_BOOKS.flatMap((b) => { const s = getSeoji(b.slug); return s ? [[b.slug, { title: b.title, pages: s.pages }]] : [] }))

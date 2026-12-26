@@ -18,6 +18,7 @@ export default function Findings() {
   const flagRows = (flag?.rows ?? []).map((r) => ({ ...r, n: nightsFor(r.pages, DEFAULT_SPEED, 20) }))
   const flagFit = flagRows.filter((r) => r.n.hi <= 14).length
   const { overall, easyStats, byPicked } = f
+  const yrs = (n: number) => (n / 365).toFixed(1)
   return (
     <>
       <h1 className="qtitle">알아낸 것</h1>
@@ -25,6 +26,10 @@ export default function Findings() {
       <section className="finding">
         <h2>AI가 이번 주 권한 책 {overall.known}종 가운데, 하루 20분으로 14일 안에 넉넉히 끝나는 책은 {overall.sure}종</h2>
         <p>GenRank.com API가 돌려준 답에서 AI가 이름을 댄 책마다 국립중앙도서관 국가서지의 쪽수를 붙였습니다. 제목과 지은이가 함께 맞아 쪽수를 확인한 책만 셌고, 여러 질문에 나온 책은 한 번만 셌습니다. 보통 속도(1분에 600자)로 자기 전 20분씩 읽고 한 쪽을 700자로 넉넉히 잡으면 {overall.sure}종, 한 쪽을 450자로 빠듯하게 잡으면 {overall.maybe}종이 도서관 대출 14일 안에 끝납니다. 쪽수의 가운데값은 {overall.median}쪽입니다.</p>
+      </section>
+      <section className="finding">
+        <h2>이번 주 AI가 권한 책을 다 읽으려면 쉬는 날 없이 {yrs(overall.allLo)}년에서 {yrs(overall.allHi)}년</h2>
+        <p>쪽수를 확인한 {overall.known}종을 한 권씩 차례로, 보통 속도로 자기 전 20분씩 읽을 때의 셈입니다. 한 쪽을 450자로 잡으면 {overall.allLo.toLocaleString('ko-KR')}밤, 700자로 잡으면 {overall.allHi.toLocaleString('ko-KR')}밤이 걸립니다. 쪽수를 확인하지 못한 책은 빼고 센 값이라 실제로는 이보다 깁니다. AI는 한 주에 이만큼을 권하지만 한 사람이 한 해에 읽을 수 있는 양은 정해져 있어서, <Link href="/2027">열두 달 책장</Link>은 그 가운데 열두 권만 고릅니다.</p>
       </section>
       {flag && flagRows.length >= 3 && (
         <section className="finding">
